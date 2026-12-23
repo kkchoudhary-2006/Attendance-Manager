@@ -1,0 +1,12 @@
+{
+  "name": "attendance-manager",
+  "version": "1.0.0",
+  "description": "Shop staff attendance manager with daily immutable locking, automatic paid Sundays, and salary calculation.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
