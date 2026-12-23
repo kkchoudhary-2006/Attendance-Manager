@@ -1,6 +1,6 @@
 # Staff Attendance & Payroll Manager
 
-A clean, zero-dependency web app for managing daily staff attendance, enforcing permanent daily locks, automatically granting paid Sundays, and calculating salaries.
+A clean web app for managing daily staff attendance, enforcing permanent daily locks, automatically granting paid Sundays, and calculating salaries — backed by a real shared **PostgreSQL database** so your phone, tablet, and shop PC always stay in sync.
 
 ## Local Quick Start
 
@@ -10,20 +10,31 @@ Requires Node.js 18+.
 npm start
 ```
 
-Then open **http://localhost:3000** in your browser. Locally, all data is saved safely on disk in `data/attendance.json` (with atomic writes).
+Then open **http://localhost:3000** in your browser. Locally without `DATABASE_URL`, data is saved safely on disk in `data/attendance.json` (with atomic writes). To test with PostgreSQL locally, copy `.env.example` to `.env`, set `DATABASE_URL`, and run `npm install` first.
 
-## Deploy on Vercel (Recommended)
+## Deploy on Vercel + PostgreSQL Database (Recommended)
 
-This project is pre-configured for Vercel via `vercel.json` and `api/index.js` with **Upstash Redis / Vercel KV** cloud storage (zero extra npm dependencies required).
+This project is pre-configured for Vercel (`vercel.json` + `api/index.js`) with a normalized PostgreSQL schema (`db/schema.sql`) that **creates its own tables automatically** on first request.
 
 1. **Push this repository to GitHub** and import it into **Vercel** (`Add New → Project`).
-2. **Connect persistent storage** (so attendance never gets wiped on restarts/redeploys):
-   - In your Vercel project dashboard, go to **Storage → Create Database → Upstash Redis** (free tier available).
-   - Connect it to your project — Vercel automatically sets `KV_REST_API_URL` and `KV_REST_API_TOKEN` (or `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN`).
+2. **Add a PostgreSQL database** (takes ~1 minute):
+   - In your Vercel project dashboard, go to **Storage → Create Database → Neon Postgres** (or **Supabase Postgres** — both have free tiers).
+   - Connect it to your project — Vercel automatically sets `POSTGRES_URL` / `DATABASE_URL`.
+   - *(Optional alternative: **Upstash Redis** also works automatically if connected.)*
 3. **Optional timezone variable:**
    - Dates default to **`Asia/Kolkata` (IST)** so midnight locking matches your shop's day instead of UTC.
    - To change it, add `SHOP_TIMEZONE` in Vercel **Settings → Environment Variables**.
-4. **Redeploy** once after attaching Redis.
+4. **Redeploy** once after connecting the database. Tables (`settings`, `staff`, `attendance`, `day_meta`, `audit_log`) are created automatically — no manual SQL needed!
+
+### Database Schema (`db/schema.sql`)
+
+| Table | Purpose |
+| --- | --- |
+| `settings` | Shop name, currency symbol, paid Sunday policy |
+| `staff` | Unlimited staff records (monthly/daily pay, join/leave dates) |
+| `attendance` | Attendance marks (`PRIMARY KEY (date, staff_id)`, `CHECK (status IN ('present','absent'))`) |
+| `day_meta` | Daily lock status, lock timestamp, and manual/auto lock reason |
+| `audit_log` | Append-only history of locks, staff changes, and backups |
 
 ## Core Rules Built In
 
@@ -36,8 +47,4 @@ This project is pre-configured for Vercel via `vercel.json` and `api/index.js` w
   - **Earned to Date:** `(Present Days + Paid Sundays to Date) × Per-Day Rate`.
   - **Absent Deduction:** `Absent Days × Per-Day Rate`.
   - **Projected Full Month:** `(Eligible Days in Month − Absent Days) × Per-Day Rate`.
-- **Reports & Backups:**
-  - Interactive **Monthly Attendance Sheet** with clickable read-only day snapshots.
-  - Printable **Salary Slips** per staff member.
-  - **Export CSV** for monthly payroll.
-  - **JSON Backup & Restore** plus a full **Audit Log** of locks and updates.
+- **Reports & Backups:** Interactive Monthly Attendance Sheet, printable Salary Slips, CSV Export, JSON Backup & Restore, and Audit Log.

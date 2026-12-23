@@ -1159,11 +1159,13 @@ function renderSettingsView() {
       <div class="card card-pad">
         <h3 style="margin:0 0 8px;font-size:16px;">Backup &amp; Restore</h3>
         <p style="margin:0 0 16px;font-size:13px;color:var(--text-muted);">
-          ${state.storageMode === 'redis'
-            ? 'All data is safely saved in <strong>Upstash Redis</strong> cloud storage and stays synced across devices.'
-            : state.storageMode === 'unconfigured'
-              ? '<strong>Setup needed:</strong> Connect Upstash Redis in Vercel Dashboard → Storage → Connect to this project, then redeploy to enable permanent saving.'
-              : 'All data is safely stored on disk in <code>data/attendance.json</code>. Download backups regularly for safekeeping.'}
+          ${state.storageMode === 'postgres'
+            ? 'All data is safely saved in your <strong>PostgreSQL database</strong> and stays synced in real time across every device.'
+            : state.storageMode === 'redis'
+              ? 'All data is safely saved in <strong>Upstash Redis</strong> cloud storage and stays synced across devices.'
+              : state.storageMode === 'unconfigured'
+                ? '<strong>Setup needed:</strong> Connect Neon Postgres (or Upstash Redis) in Vercel Dashboard → Storage → Connect to this project, then redeploy to enable permanent syncing across devices.'
+                : 'All data is safely stored locally on disk in <code>data/attendance.json</code>. Connect a PostgreSQL database (<code>DATABASE_URL</code>) or deploy to Vercel for multi-device sync.'}
         </p>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;">
           <a class="btn btn-secondary" href="/api/backup" download>${ICONS.download} Download JSON Backup</a>
